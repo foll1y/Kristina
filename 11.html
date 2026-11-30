@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>11 месяцев вместе • Секретная миссия для Кристины</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключение Google Fonts (Nunito для мягкого современного кавайного стиля) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        kitty: {
+                            bg: '#FFF0F5',
+                            soft: '#FFE4EC',
+                            pink: '#FF85B3',
+                            accent: '#FF4D8D',
+                            dark: '#4A1C2F',
+                            gold: '#FFB800',
+                        }
+                    },
+                    boxShadow: {
+                        'kawaii': '0 14px 35px -8px rgba(255, 77, 141, 0.22), 0 4px 12px -2px rgba(74, 28, 47, 0.06)',
+                        'btn': '0 6px 0 #D93670, 0 10px 20px rgba(255, 77, 141, 0.3)',
+                        'btn-pressed': '0 2px 0 #D93670, 0 4px 10px rgba(255, 77, 141, 0.3)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Базовые стили и защита от горизонтального скролла */
+        html, body {
+            overflow-x: hidden;
+            background-color: #FFF0F5;
+            color: #4A1C2F;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        /* Мягкий градиентный фон с паттерном в горошек */
+        .bg-kawaii-pattern {
+            background-color: #FFF0F5;
+            background-image: 
+                radial-gradient(#FFD1E3 2px, transparent 2px),
+                radial-gradient(#FFE4EC 2px, #FFF0F5 2px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+        }
+
+        /* Glassmorphism карточка */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 2px solid rgba(255, 255, 255, 0.95);
+        }
+
+        /* Анимации */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(3deg); }
+        }
+
+        @keyframes pulseGentle {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px) rotate(-2deg); }
+            40% { transform: translateX(8px) rotate(2deg); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.88) translateY(16px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        @keyframes floatUpScore {
+            0% { opacity: 1; transform: translateY(0) scale(0.8); }
+            50% { opacity: 1; transform: translateY(-25px) scale(1.1); }
+            100% { opacity: 0; transform: translateY(-50px) scale(1); }
+        }
+
+        @keyframes stampSlam {
+            0% { opacity: 0; transform: scale(3) rotate(-25deg); }
+            70% { opacity: 1; transform: scale(0.92) rotate(-12deg); }
+            100% { opacity: 1; transform: scale(1) rotate(-14deg); }
+        }
+
+        .animate-float { animation: floatSlow 3.6s ease-in-out infinite; }
+        .animate-pulse-gentle { animation: pulseGentle 2.5s ease-in-out infinite; }
+        .animate-shake { animation: shake 0.45s cubic-bezier(.36,.07,.19,.97) both; }
+        .animate-pop-in { animation: popIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .animate-score { animation: floatUpScore 0.85s ease-out forwards; }
+        .animate-stamp { animation: stampSlam 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+        /* Тактильная 3D-кнопка */
+        .btn-kawaii {
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.2s ease;
+        }
+        .btn-kawaii:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #D93670, 0 4px 10px rgba(255, 77, 141, 0.25);
+        }
+
+        /* Игровое поле мини-игры */
+        #game-arena {
+            touch-action: manipulation;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .falling-item {
+            position: absolute;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: transform 0.1s ease;
+            will-change: transform, top;
+        }
+        .falling-item:active {
+            transform: scale(1.25);
+        }
+
+        /* Линия отрыва купона */
+        .coupon-notch {
+            position: relative;
+        }
+        .coupon-notch::before,
+        .coupon-notch::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 24px;
+            height: 24px;
+            background-color: #FFF0F5;
+            border-radius: 9999px;
+            transform: translateY(-50%);
+            box-shadow: inset 0 2px 4px rgba(74, 28, 47, 0.08);
+        }
+        .coupon-notch::before { left: -14px; }
+        .coupon-notch::after { right: -14px; }
+    </style>
+</head>
+<body class="bg-kawaii-pattern min-h-screen flex flex-col justify-between relative selection:bg-kitty-pink selection:text-white">
+
+    <!-- Фоновый слой с плавающими сердечками и бантиками -->
+    <div id="bg-decorations" class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true"></div>
+
+    <!-- Канвас для праздничного конфетти -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+    <!-- Верхний прогресс-бар (появляется после старта квеста) -->
+    <header id="quest-header" class="hidden w-full max-w-xl mx-auto px-4 pt-4 sm:pt-6 z-20 transition-all duration-300">
+        <div class="glass-card rounded-2xl px-4 py-3 shadow-sm flex items-center gap-3">
+            <div class="flex-1">
+                <div class="flex justify-between items-center text-xs font-extrabold text-kitty-dark/70 mb-1.5">
+                    <span id="stage-label">Этап 1 из 4</span>
+                    <span id="stage-percent" class="text-kitty-accent">25%</span>
+                </div>
+                <div class="w-full h-3 bg-kitty-soft rounded-full overflow-visible relative">
+                    <div id="progress-fill" class="h-full bg-gradient-to-r from-kitty-pink to-kitty-accent rounded-full transition-all duration-500 ease-out relative" style="width: 25%;">
+                        <!-- Бегунок с ушками котика -->
+                        <div class="absolute -right-3 -top-2.5 w-8 h-8 bg-white rounded-full shadow-md border-2 border-kitty-accent flex items-center justify-center">
+                            <svg class="w-5 h-5" viewBox="0 0 36 36" fill="none">
+                                <path d="M7 14L5 5L14 9C15.3 8.7 16.6 8.5 18 8.5C19.4 8.5 20.7 8.7 22 9L31 5L29 14C30.3 15.8 31 18 31 20.5C31 26.8 25.2 31 18 31C10.8 31 5 26.8 5 20.5C5 18 5.7 15.8 7 14Z" fill="#FFFFFF" stroke="#4A1C2F" stroke-width="2.2" stroke-linejoin="round"/>
+                                <!-- Бантик -->
+                                <path d="M23 7.5C21.5 6 19.5 7 19.5 9C19.5 11 21.5 12 23 10.5C24.5 12 26.5 11 26.5 9C26.5 7 24.5 6 23 7.5Z" fill="#FF4D8D" stroke="#4A1C2F" stroke-width="1.5"/>
+                                <circle cx="23" cy="9" r="1.5" fill="#FFE4EC"/>
+                                <!-- Глазки и носик -->
+                                <circle cx="13.5" cy="20" r="1.5" fill="#4A1C2F"/>
+                                <circle cx="22.5" cy="20" r="1.5" fill="#4A1C2F"/>
+                                <ellipse cx="18" cy="22.5" rx="2" ry="1.3" fill="#FFB800"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основной контейнер квеста -->
+    <main class="flex-1 flex items-center justify-center w-full max-w-xl mx-auto px-4 py-6 z-10">
+
+        <!-- ==================== ЭКРАН 0: ПРИВЕТСТВИЕ ==================== -->
+        <section id="screen-0" class="w-full glass-card rounded-3xl p-6 sm:p-9 shadow-kawaii text-center animate-pop-in">
+            <!-- Кастомный SVG логотип ушек с розовым бантиком -->
+            <div class="w-28 h-28 sm:w-32 sm:h-32 mx-auto mb-5 bg-kitty-soft/80 rounded-full flex items-center justify-center shadow-inner animate-float relative">
+                <svg class="w-22 h-22 sm:w-24 sm:h-24" viewBox="0 0 120 120" fill="none">
+                    <!-- Ушки и голова -->
+                    <path d="M26 48L18 18L46 31C50.4 29.8 55.1 29 60 29C64.9 29 69.6 29.8 74 31L102 18L94 48C98.5 54 101 61.2 101 69C101 89.5 82.6 104 60 104C37.4 104 19 89.5 19 69C19 61.2 21.5 54 26 48Z" fill="#FFFFFF" stroke="#4A1C2F" stroke-width="4" stroke-linejoin="round"/>
+                    <!-- Внутренние ушки -->
+                    <path d="M27 38L23 24L37 31" fill="#FFE4EC"/>
+                    <!-- Фирменный бантик Hello Kitty -->
+                    <g transform="translate(66, 16) rotate(14)">
+                        <path d="M16 14C10 6 2 8 2 18C2 28 10 30 16 22C22 30 30 28 30 18C30 8 22 6 16 14Z" fill="#FF4D8D" stroke="#4A1C2F" stroke-width="3.2" stroke-linejoin="round"/>
+                        <circle cx="16" cy="18" r="5" fill="#FF85B3" stroke="#4A1C2F" stroke-width="3"/>
+                    </g>
+                    <!-- Глазки -->
+                    <ellipse cx="43" cy="68" rx="4" ry="5.5" fill="#4A1C2F"/>
+                    <ellipse cx="77" cy="68" rx="4" ry="5.5" fill="#4A1C2F"/>
+                    <!-- Блики в глазках -->
+                    <circle cx="41.5" cy="66" r="1.5" fill="#FFFFFF"/>
+                    <circle cx="75.5" cy="66" r="1.5" fill="#FFFFFF"/>
+                    <!-- Носик -->
+                    <ellipse cx="60" cy="76" rx="5.5" ry="3.8" fill="#FFB800" stroke="#4A1C2F" stroke-width="2.5"/>
+                    <!-- Усики -->
+                    <path d="M12 63L26 66M10 73L25 73M13 83L26 80" stroke="#4A1C2F" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M108 63L94 66M110 73L95 73M107 83L94 80" stroke="#4A1C2F" stroke-width="3" stroke-linecap="round"/>
+                    <!-- Румянец -->
+                    <ellipse cx="35" cy="78" rx="6" ry="3.5" fill="#FF85B3" opacity="0.55"/>
+                    <ellipse cx="85" cy="78" rx="6" ry="3.5" fill="#FF85B3" opacity="0.55"/>
+                </svg>
+            </div>
+
+            <div class="inline-flex items-center gap-1.5 bg-kitty-soft text-kitty-accent text-xs sm:text-sm font-extrabold px-3.5 py-1.5 rounded-full mb-3">
+                <span>🎀 11 месяцев вместе • Выпуск от Егора</span>
+            </div>
+
+            <h1 class="text-2xl sm:text-3xl font-black text-kitty-dark leading-tight mb-3">
+                Секретная миссия для самой лучшей жены
+            </h1>
+
+            <p class="text-sm sm:text-base text-kitty-dark/80 font-semibold leading-relaxed mb-7 max-w-md mx-auto">
+                Привет, любимая Кристина! Сегодня наш особенный день — ровно <span class="text-kitty-accent font-extrabold">11 месяцев</span> со дня знакомства. Пройди 4 мини-испытания, чтобы забрать заслуженный сюрприз!
+            </p>
+
+            <button onclick="startQuest()" class="btn-kawaii w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-kitty-pink to-kitty-accent text-white font-extrabold text-base sm:text-lg rounded-2xl shadow-btn cursor-pointer inline-flex items-center justify-center gap-2">
+                <span>Открыть квест</span>
+                <span class="text-xl">✨</span>
+            </button>
+        </section>
+
+        <!-- ==================== ЭКРАН 1: СУД НАД СОННЫМ МУЖЕМ ==================== -->
+        <section id="screen-1" class="hidden w-full glass-card rounded-3xl p-6 sm:p-8 shadow-kawaii text-center">
+            <div class="inline-flex items-center gap-1.5 bg-kitty-soft text-kitty-accent text-xs font-extrabold px-3 py-1 rounded-full mb-3">
+                <span>⚖️ Дело №11 • Важное признание</span>
+            </div>
+
+            <h2 class="text-xl sm:text-2xl font-black text-kitty-dark mb-4">
+                Суд над сонным мужем
+            </h2>
+
+            <!-- Иллюстрация виноватого сонного котика с градусником и подушкой -->
+            <div class="w-32 h-32 mx-auto mb-4 bg-kitty-soft/70 rounded-3xl flex items-center justify-center relative">
+                <svg class="w-28 h-28" viewBox="0 0 120 120" fill="none">
+                    <!-- Подушка на фоне -->
+                    <rect x="14" y="64" width="92" height="40" rx="16" fill="#FFE4EC" stroke="#FF85B3" stroke-width="3"/>
+                    <!-- Голова котика -->
+                    <path d="M30 46L24 20L48 31C52 30 56 29.5 60 29.5C64 29.5 68 30 72 31L96 20L90 46C94 51.5 96 58 96 65C96 83 80 96 60 96C40 96 24 83 24 65C24 58 26 51.5 30 46Z" fill="#FFFFFF" stroke="#4A1C2F" stroke-width="3.5" stroke-linejoin="round"/>
+                    <!-- Пластырь/компресс на лбу -->
+                    <rect x="46" y="38" width="28" height="10" rx="4" fill="#FFD1E3" stroke="#4A1C2F" stroke-width="2"/>
+                    <!-- Виноватые глазки-дуги -->
+                    <path d="M38 62C41 59 46 59 49 62" stroke="#4A1C2F" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M71 62C74 59 79 59 82 62" stroke="#4A1C2F" stroke-width="3" stroke-linecap="round"/>
+                    <!-- Слёзка -->
+                    <path d="M84 66C84 66 88 71 88 74C88 76.2 86.2 78 84 78C81.8 78 80 76.2 80 74C80 71 84 66 84 66Z" fill="#7DD3FC" stroke="#4A1C2F" stroke-width="1.8"/>
+                    <!-- Носик -->
+                    <ellipse cx="60" cy="68" rx="4.5" ry="3" fill="#FFB800" stroke="#4A1C2F" stroke-width="2"/>
+                    <!-- Градусник во рту -->
+                    <g transform="translate(62, 73) rotate(22)">
+                        <rect x="0" y="0" width="32" height="7" rx="3.5" fill="#FFFFFF" stroke="#4A1C2F" stroke-width="2"/>
+                        <rect x="3" y="2" width="18" height="3" rx="1.5" fill="#FF4D8D"/>
+                    </g>
+                    <!-- Zzz сон -->
+                    <text x="86" y="26" fill="#FF4D8D" font-weight="900" font-size="14" font-family="Nunito">Z</text>
+                    <text x="96" y="18" fill="#FF85B3" font-weight="900" font-size="11" font-family="Nunito">z</text>
+                </svg>
+            </div>
+
+            <div class="bg-white/80 rounded-2xl p-4 sm:p-5 border border-kitty-soft text-left sm:text-center mb-5">
+                <p class="text-sm sm:text-base text-kitty-dark font-semibold leading-relaxed">
+                    «Ваша Честь, признаю вину! Я не поздравил тебя с самого утра, потому что расклеился, плохо себя чувствовал и отсыпался... 🥺<br><br>
+                    Но даже во сне я помнил о нашей дате и о том, что <span class="text-kitty-accent font-extrabold">ты у меня самая лучшая, красивая и любимая жена на свете!</span> Вынесешь приговор?»
+                </p>
+            </div>
+
+            <!-- Сообщение при 4-м клике на кнопку наказания -->
+            <div id="punish-override-msg" class="hidden mb-5 bg-gradient-to-r from-kitty-soft to-pink-100 border-2 border-kitty-accent rounded-2xl p-3.5 text-xs sm:text-sm font-extrabold text-kitty-dark animate-pop-in">
+                🚨 Системная ошибка: уровень любви к Кристине зашкаливает! Наказание заменено на пожизненный запас обнимашек и вкусняшек!
+            </div>
+
+            <!-- Игровая зона кнопок -->
+            <div id="court-buttons-area" class="relative min-h-[120px] sm:min-h-[110px] flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+                <button id="btn-forgive" onclick="goToStage(2)" class="btn-kawaii w-full sm:w-auto px-6 py-3.5 bg-gradient-to-r from-kitty-pink to-kitty-accent text-white font-extrabold text-sm sm:text-base rounded-2xl shadow-btn cursor-pointer z-10">
+                    Понять и простить 💖
+                </button>
+
+                <button id="btn-punish" class="w-full sm:w-auto px-5 py-3.5 bg-white text-kitty-dark/80 border-2 border-kitty-pink/60 font-bold text-sm sm:text-base rounded-2xl shadow-sm cursor-pointer transition-all duration-200 z-20">
+                    Казнить нельзя помиловать 😤
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== ЭКРАН 2: СЛАДКИЙ ПАТРУЛЬ (МИНИ-ИГРА) ==================== -->
+        <section id="screen-2" class="hidden w-full glass-card rounded-3xl p-5 sm:p-7 shadow-kawaii text-center">
+            <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="inline-flex items-center gap-1 bg-kitty-soft text-kitty-accent text-xs font-extrabold px-3 py-1 rounded-full">
+                    🍓 Сладкий патруль
+                </span>
+                <span class="text-xs sm:text-sm font-black text-kitty-dark">
+                    Настроение: <span id="mood-score-text" class="text-kitty-accent text-base">0%</span>
+                </span>
+            </div>
+
+            <h2 class="text-lg sm:text-xl font-black text-kitty-dark mb-1">
+                Заряди шкалу вкусняшками!
+            </h2>
+            <p class="text-xs sm:text-sm text-kitty-dark/75 font-semibold mb-3">
+                Нажимай на <span class="text-kitty-accent font-bold">Oreo, Choco Pie и Pocky</span> (+10%), но не трогай брокколи (-10%)!
+            </p>
+
+            <!-- Шкала настроения -->
+            <div class="w-full h-4 bg-kitty-soft rounded-full p-0.5 mb-3 border border-kitty-pink/30">
+                <div id="mood-bar-fill" class="h-full bg-gradient-to-r from-pink-400 via-kitty-accent to-amber-400 rounded-full transition-all duration-200" style="width: 0%;"></div>
+            </div>
+
+            <!-- Арена падающих вкусняшек -->
+            <div id="game-arena" class="w-full h-72 sm:h-80 bg-gradient-to-b from-white/90 to-kitty-soft/60 rounded-2xl border-2 border-kitty-pink/40 shadow-inner mb-4 select-none">
+                <!-- Стартовый оверлей внутри игры -->
+                <div id="game-start-overlay" class="absolute inset-0 bg-white/85 backdrop-blur-xs flex flex-col items-center justify-center p-4 z-20">
+                    <div class="flex items-center gap-3 mb-3">
+                        <!-- Мини превью Pocky, Oreo, Choco Pie -->
+                        <span class="text-3xl animate-bounce">🍪</span>
+                        <span class="text-3xl animate-bounce" style="animation-delay: 0.15s">🍫</span>
+                        <span class="text-3xl animate-bounce" style="animation-delay: 0.3s">🍓</span>
+                    </div>
+                    <p class="text-sm font-bold text-kitty-dark mb-4 max-w-xs">
+                        Поймай 10 любимых сладостей тапами или кликами!
+                    </p>
+                    <button onclick="startCandyGame()" class="btn-kawaii px-6 py-3 bg-gradient-to-r from-kitty-pink to-kitty-accent text-white font-extrabold text-sm sm:text-base rounded-xl shadow-btn cursor-pointer">
+                        Поехали ловить! 🎮
+                    </button>
+                </div>
+
+                <!-- Финишный оверлей внутри игры -->
+                <div id="game-win-overlay" class="hidden absolute inset-0 bg-white/92 backdrop-blur-sm flex flex-col items-center justify-center p-5 z-20 animate-pop-in">
+                    <div class="text-4xl mb-2">🎉💖🍓</div>
+                    <h3 class="text-xl font-black text-kitty-dark mb-1">Настроение на 100%!</h3>
+                    <p class="text-xs sm:text-sm font-semibold text-kitty-dark/80 mb-4">
+                        Отличная реакция! Сладкий запас пополнен, переходим к шопингу.
+                    </p>
+                    <button onclick="goToStage(3)" class="btn-kawaii px-6 py-3.5 bg-gradient-to-r from-kitty-pink to-kitty-accent text-white font-extrabold text-sm sm:text-base rounded-2xl shadow-btn cursor-pointer">
+                        Дальше, к шопингу! 🛍️
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ЭКРАН 3: ИНТУИЦИЯ КОРОЛЕВЫ SHEIN ==================== -->
+        <section id="screen-3" class="hidden w-full glass-card rounded-3xl p-6 sm:p-8 shadow-kawaii text-center">
+            <div class="flex items-center justify-between mb-4">
+                <span class="inline-flex items-center gap-1.5 bg-kitty-soft text-kitty-accent text-xs font-extrabold px-3 py-1 rounded-full">
+                    🛍️ Интуиция королевы Shein
+                </span>
+                <span id="quiz-counter" class="text-xs font-extrabold text-kitty-dark/60 bg-white px-2.5 py-1 rounded-full border border-kitty-soft">
+                    Вопрос 1 / 3
+                </span>
+            </div>
+
+            <!-- Иконка пакета Shein с бантиком -->
+            <div class="w-16 h-16 mx-auto mb-3 bg-kitty-soft/80 rounded-2xl flex items-center justify-center">
+                <svg class="w-11 h-11" viewBox="0 0 48 48" fill="none">
+                    <path d="M12 16H36L38 40H10L12 16Z" fill="#FFFFFF" stroke="#4A1C2F" stroke-width="2.8" stroke-linejoin="round"/>
+                    <path d="M18 16V12C18 8.68629 20.6863 6 24 6C27.3137 6 30 8.68629 30 12V16" stroke="#4A1C2F" stroke-width="2.8" stroke-linecap="round"/>
+                    <text x="24" y="32" text-anchor="middle" fill="#4A1C2F" font-weight="900" font-size="13" font-family="Nunito">S</text>
+                    <!-- Розовый бантик на пакете -->
+                    <path d="M33 14C31 12 28.5 13 28.5 15.5C28.5 18 31 19 33 17C35 19 37.5 18 37.5 15.5C37.5 13 35 12 33 14Z" fill="#FF4D8D" stroke="#4A1C2F" stroke-width="1.8"/>
+                </svg>
+            </div>
+
+            <h2 id="quiz-question" class="text-lg sm:text-xl font-black text-kitty-dark mb-5 leading-snug">
+                Сколько вещей в корзине Shein нужно для полного женского счастья?
+            </h2>
+
+            <!-- Варианты ответов -->
+            <div id="quiz-options" class="space-y-3 mb-4 text-left">
+                <!-- Генерируются через JS -->
+            </div>
+
+            <!-- Милый комментарий-комплимент от Егора -->
+            <div id="quiz-feedback" class="hidden bg-kitty-soft/90 border border-kitty-pink/50 rounded-2xl p-3.5 text-xs sm:text-sm font-extrabold text-kitty-dark animate-pop-in">
+            </div>
+        </section>
+
+        <!-- ==================== ЭКРАН 4: ФИНАЛ И ЗОЛОТОЙ КУПОН ==================== -->
+        <section id="screen-4" class="hidden w-full glass-card rounded-3xl p-5 sm:p-8 shadow-kawaii text-center">
+            <!-- Бантик-корона сверху -->
+            <div class="inline-flex items-center gap-1.5 bg-gradient-to-r from-kitty-pink to-kitty-accent text-white text-xs font-extrabold px-4 py-1.5 rounded-full shadow-sm mb-3">
+                <span>🎀 Финал миссии • 11 месяцев любви</span>
+            </div>
+
+            <h2 class="text-2xl sm:text-3xl font-black text-kitty-dark mb-3 leading-tight">
+                С 11 месяцами нас, любимая Кристина! 🎀
+            </h2>
+
+            <!-- Тёплое искреннее поздравление от Егора -->
+            <div class="bg-white/90 rounded-2xl p-4 sm:p-5 border border-kitty-soft text-left mb-5 shadow-xs">
+                <p class="text-sm sm:text-base text-kitty-dark/90 font-semibold leading-relaxed">
+                    Любимая моя, эти 11 месяцев со дня нашего знакомства пролетели как один крутой, яркий и самый счастливый фильм. Спасибо тебе за твою улыбку, нежность, стиль и за то, что каждый день рядом с тобой особенный.<br><br>
+                    Даже если утро сегодня началось не по плану — знай, <span class="text-kitty-accent font-extrabold">ты всегда у меня на самом первом месте</span>. Ты самая-самая лучшая жена в мире, и я безумно тебя люблю! ❤️
+                </p>
+                <div class="mt-3 text-right text-xs sm:text-sm font-black text-kitty-accent">
+                    Твой муж, Егор 💋
+                </div>
+            </div>
+
+            <!-- Золотой купон Hello Kitty -->
+            <div id="golden-coupon" class="relative bg-gradient-to-br from-amber-50 via-white to-pink-50 border-2 border-amber-400 rounded-3xl p-5 shadow-md mb-5 overflow-hidden text-left">
+                <!-- Декоративный уголок -->
+                <div class="flex items-center justify-between border-b-2 border-dashed border-amber-300 pb-3 mb-3 coupon-notch">
+                    <div class="flex items-center gap-2">
+                        <span class="text-2xl">🎫</span>
+                        <div>
+                            <div class="text-[10px] uppercase tracking-wider font-black text-amber-600">Официальный сертификат</div>
+                            <div class="text-sm sm:text-base font-black text-kitty-dark">Золотой купон Hello Kitty</div>
+                        </div>
+                    </div>
+                    <!-- Мини-иконка Pocky + Choco Pie -->
+                    <div class="flex items-center gap-1 bg-kitty-soft px-2.5 py-1 rounded-xl">
+                        <span class="text-base">🍫</span>
+                        <span class="text-base">🍓</span>
+                    </div>
+                </div>
+
+                <p class="text-xs sm:text-sm font-bold text-kitty-dark/85 leading-relaxed mb-4">
+                    Даёт право на немедленный сладкий вечер: любимые <span class="text-kitty-accent font-black">Choco Pie</span> и хрустящие палочки <span class="text-kitty-accent font-black">Pocky</span> уже ждут тебя! Предъяви этот экран мужу для выдачи вкусняшек и обнимашек.
+                </p>
+
+                <!-- Кнопка активации купона -->
+                <button id="btn-activate-coupon" onclick="activateCoupon()" class="btn-kawaii w-full py-3.5 bg-gradient-to-r from-amber-400 to-kitty-accent text-white font-black text-sm sm:text-base rounded-2xl shadow-md cursor-pointer flex items-center justify-center gap-2">
+                    <span>Активировать подарок</span>
+                    <span>🎁</span>
+                </button>
+
+                <!-- Печать АКТИВИРОВАНО (скрыта до клика) -->
+                <div id="coupon-stamp" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center bg-white/30 backdrop-blur-[1px]">
+                    <div class="border-4 border-kitty-accent text-kitty-accent bg-white/95 px-5 py-2 rounded-2xl font-black text-xl sm:text-2xl tracking-wider uppercase shadow-lg animate-stamp">
+                        АКТИВИРОВАНО ❤️
+                    </div>
+                </div>
+            </div>
+
+            <!-- Кнопка перезапуска -->
+            <button onclick="restartQuest()" class="text-xs sm:text-sm font-extrabold text-kitty-dark/60 hover:text-kitty-accent transition-colors py-2 px-4 rounded-xl cursor-pointer">
+                Пройти квест ещё раз ↻
+            </button>
+        </section>
+
+    </main>
+
+    <!-- Ненавязчивый футер -->
+    <footer class="text-center py-3 text-[11px] font-bold text-kitty-dark/45 z-10">
+        Сделано с любовью специально для Кристины • 11 месяцев ✨
+    </footer>
+
+    <script>
+        /* ==========================================================================
+           1. ГЛОБАЛЬНОЕ СОСТОЯНИЕ И ИНИЦИАЛИЗАЦИЯ ФОНА
+           ========================================================================== */
+        let currentStage = 0;
+        let punishAttempts = 0;
+        let moodScore = 0;
+        let gameInterval = null;
+        let gameActive = false;
+        let currentQuizIndex = 0;
+        let quizLocked = false;
+
+        // Генерация лёгких плавающих сердечек и бантиков на фоне
+        function initBackgroundDecorations() {
+            const container = document.getElementById('bg-decorations');
+            const itemsCount = window.innerWidth < 640 ? 10 : 18;
+            
+            for (let i = 0; i < itemsCount; i++) {
+                const el = document.createElement('div');
+                const isBow = i % 2 === 0;
+                const size = Math.floor(Math.random() * 18) + 16;
+                const left = Math.random() * 96;
+                const top = Math.random() * 94;
+                const delay = (Math.random() * 4).toFixed(2);
+                const duration = (Math.random() * 3 + 3.5).toFixed(2);
+
+                el.style.cssText = `
+                    position: absolute;
+                    left: ${left}%;
+                    top: ${top}%;
+                    width: ${size}px;
+                    height: ${size}px;
+                    opacity: 0.25;
+                    animation: floatSlow ${duration}s ease-in-out ${delay}s infinite;
+                `;
+
+                if (isBow) {
+                    el.innerHTML = `<svg viewBox="0 0 32 24" fill="none"><path d="M16 10C11 4 3 6 3 12C3 18 11 20 16 14C21 20 29 18 29 12C29 6 21 4 16 10Z" fill="#FF4D8D"/><circle cx="16" cy="12" r="3" fill="#FF85B3"/></svg>`;
+                } else {
+                    el.innerHTML = `<svg viewBox="0 0 24 24" fill="#FF85B3"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+                }
+                container.appendChild(el);
+            }
+        }
+
+        /* ==========================================================================
+           2. НАВИГАЦИЯ ПО ЭТАПАМ И ПРОГРЕСС-БАР
+           ========================================================================== */
+        function startQuest() {
+            document.getElementById('quest-header').classList.remove('hidden');
+            goToStage(1);
+        }
+
+        function goToStage(stageNum) {
+            // Останавливаем игру, если уходим со 2-го этапа
+            if (currentStage === 2 && stageNum !== 2) {
+                stopCandyGame();
+            }
+
+            // Скрываем все экраны
+            for (let i = 0; i <= 4; i++) {
+                const screen = document.getElementById(`screen-${i}`);
+                if (screen) {
+                    screen.classList.add('hidden');
+                    screen.classList.remove('animate-pop-in');
+                }
+            }
+
+            currentStage = stageNum;
+            const targetScreen = document.getElementById(`screen-${stageNum}`);
+            targetScreen.classList.remove('hidden');
+            void targetScreen.offsetWidth; // Перезапуск CSS анимации
+            targetScreen.classList.add('animate-pop-in');
+
+            // Обновляем прогресс-бар
+            if (stageNum >= 1 && stageNum <= 4) {
+                const percent = stageNum * 25;
+                document.getElementById('stage-label').textContent = `Этап ${stageNum} из 4`;
+                document.getElementById('stage-percent').textContent = `${percent}%`;
+                document.getElementById('progress-fill').style.width = `${percent}%`;
+            }
+
+            // Инициализация специфичных экранов
+            if (stageNum === 1) {
+                resetCourtStage();
+            } else if (stageNum === 2) {
+                resetCandyGameUI();
+            } else if (stageNum === 3) {
+                initQuiz();
+            } else if (stageNum === 4) {
+                launchConfetti(110);
+            }
+        }
+
+        /* ==========================================================================
+           3. ЭТАП 1: УБЕГАЮЩАЯ КНОПКА «КАЗНИТЬ НЕЛЬЗЯ ПОМИЛОВАТЬ»
+           ========================================================================== */
+        const dodgePhrases = [
+            "Ой, промазала! 😜",
+            "Слишком красивая, чтобы злиться! 💕",
+            "Ладно, жми простить! 🥺"
+        ];
+
+        function resetCourtStage() {
+            punishAttempts = 0;
+            const btnPunish = document.getElementById('btn-punish');
+            btnPunish.classList.remove('hidden');
+            btnPunish.style.transform = 'translate(0px, 0px)';
+            btnPunish.textContent = 'Казнить нельзя помиловать 😤';
+            document.getElementById('punish-override-msg').classList.add('hidden');
+        }
+
+        function handlePunishEvade(e) {
+            if (e) e.preventDefault();
+            const btnPunish = document.getElementById('btn-punish');
+            const area = document.getElementById('court-buttons-area');
+
+            if (punishAttempts < 3) {
+                btnPunish.textContent = dodgePhrases[punishAttempts];
+                punishAttempts++;
+
+                // Вычисляем безопасное смещение внутри контейнера
+                const maxOffsetX = Math.min(75, area.clientWidth * 0.22);
+                const maxOffsetY = 38;
+                const dirX = (punishAttempts % 2 === 0 ? 1 : -1) * (Math.random() * 0.5 + 0.5) * maxOffsetX;
+                const dirY = (Math.random() > 0.5 ? 1 : -1) * (Math.random() * 0.5 + 0.5) * maxOffsetY;
+
+                btnPunish.style.transform = `translate(${dirX}px, ${dirY}px)`;
+            } else {
+                // На 4-й раз кнопка исчезает и появляется плашка системной ошибки
+                btnPunish.classList.add('hidden');
+                const msg = document.getElementById('punish-override-msg');
+                msg.classList.remove('hidden');
+                
+                // Подсвечиваем кнопку прощения
+                const btnForgive = document.getElementById('btn-forgive');
+                btnForgive.classList.add('animate-pulse-gentle');
+            }
+        }
+
+        // Вешаем обработчики для ПК (mouseenter / click) и мобильных (touchstart)
+        const btnPunishEl = document.getElementById('btn-punish');
+        btnPunishEl.addEventListener('mouseenter', () => {
+            if (window.matchMedia('(pointer: fine)').matches) {
+                handlePunishEvade();
+            }
+        });
+        btnPunishEl.addEventListener('touchstart', handlePunishEvade, { passive: false });
+        btnPunishEl.addEventListener('click', handlePunishEvade);
+
+        /* ==========================================================================
+           4. ЭТАП 2: МИНИ-ИГРА «СЛАДКИЙ ПАТРУЛЬ»
+           ========================================================================== */
+        const candyTypes = [
+            {
+                id: 'oreo',
+                good: true,
+                label: '+10% Ммм, Oreo!',
+                svg: `<svg viewBox="0 0 48 48" class="w-12 h-12 drop-shadow-md">
+                        <circle cx="24" cy="24" r="19" fill="#2D1B18" stroke="#4A1C2F" stroke-width="2.5"/>
+                        <circle cx="24" cy="24" r="14" fill="none" stroke="#5C3A33" stroke-width="2" stroke-dasharray="3 2"/>
+                        <path d="M12 24C12 22 36 22 36 24C36 26 12 26 12 24Z" fill="#FFFFFF"/>
+                        <text x="24" y="21" text-anchor="middle" fill="#8C6259" font-size="6.5" font-weight="900" font-family="Nunito">OREO</text>
+                      </svg>`
+            },
+            {
+                id: 'chocopie',
+                good: true,
+                label: '+10% Choco Pie!',
+                svg: `<svg viewBox="0 0 48 48" class="w-12 h-12 drop-shadow-md">
+                        <rect x="6" y="12" width="36" height="24" rx="11" fill="#4E271E" stroke="#2D140E" stroke-width="2.5"/>
+                        <path d="M8 24H40" stroke="#FFF8F0" stroke-width="4.5" stroke-linecap="round"/>
+                        <path d="M14 16C18 19 22 15 26 18C30 20 33 16 35 18" stroke="#7A4234" stroke-width="2" stroke-linecap="round"/>
+                      </svg>`
+            },
+            {
+                id: 'pocky',
+                good: true,
+                label: '+10% Pocky!',
+                svg: `<svg viewBox="0 0 48 48" class="w-12 h-12 drop-shadow-md">
+                        <!-- Палочки торчат сверху -->
+                        <line x1="19" y1="6" x2="17" y2="20" stroke="#E5B887" stroke-width="3.5" stroke-linecap="round"/>
+                        <line x1="19" y1="6" x2="18" y2="14" stroke="#FF4D8D" stroke-width="3.5" stroke-linecap="round"/>
+                        <line x1="25" y1="5" x2="25" y2="20" stroke="#E5B887" stroke-width="3.5" stroke-linecap="round"/>
+                        <line x1="25" y1="5" x2="25" y2="13" stroke="#FF4D8D" stroke-width="3.5" stroke-linecap="round"/>
+                        <line x1="31" y1="7" x2="32" y2="20" stroke="#E5B887" stroke-width="3.5" stroke-linecap="round"/>
+                        <line x1="31" y1="7" x2="31.5" y2="14" stroke="#FF4D8D" stroke-width="3.5" stroke-linecap="round"/>
+                        <!-- Розовая коробка Pocky -->
+                        <rect x="12" y="17" width="24" height="26" rx="4" fill="#FF4D8D" stroke="#4A1C2F" stroke-width="2.2"/>
+                        <rect x="15" y="21" width="18" height="8" rx="2" fill="#FFFFFF"/>
+                        <text x="24" y="27" text-anchor="middle" fill="#FF4D8D" font-size="6" font-weight="900" font-family="Nunito">Pocky</text>
+                      </svg>`
+            },
+            {
+                id: 'broccoli',
+                good: false,
+                label: 'Фу, брокколи! -10%',
+                svg: `<svg viewBox="0 0 48 48" class="w-12 h-12 drop-shadow-md">
+                        <path d="M20 26L18 40H30L28 26" fill="#84CC16" stroke="#365314" stroke-width="2.2" stroke-linejoin="round"/>
+                        <circle cx="16" cy="21" r="8" fill="#4D7C0F" stroke="#365314" stroke-width="2.2"/>
+                        <circle cx="32" cy="21" r="8" fill="#4D7C0F" stroke="#365314" stroke-width="2.2"/>
+                        <circle cx="24" cy="15" r="9" fill="#65A30D" stroke="#365314" stroke-width="2.2"/>
+                      </svg>`
+            }
+        ];
+
+        function resetCandyGameUI() {
+            stopCandyGame();
+            moodScore = 0;
+            updateMoodUI();
+            const arena = document.getElementById('game-arena');
+            arena.querySelectorAll('.falling-item, .floating-feedback').forEach(el => el.remove());
+            document.getElementById('game-start-overlay').classList.remove('hidden');
+            document.getElementById('game-win-overlay').classList.add('hidden');
+        }
+
+        function startCandyGame() {
+            document.getElementById('game-start-overlay').classList.add('hidden');
+            gameActive = true;
+            spawnFallingItem();
+            gameInterval = setInterval(() => {
+                if (gameActive) spawnFallingItem();
+            }, 680);
+        }
+
+        function stopCandyGame() {
+            gameActive = false;
+            if (gameInterval) {
+                clearInterval(gameInterval);
+                gameInterval = null;
+            }
+        }
+
+        function updateMoodUI() {
+            document.getElementById('mood-score-text').textContent = `${moodScore}%`;
+            document.getElementById('mood-bar-fill').style.width = `${moodScore}%`;
+        }
+
+        function spawnFallingItem() {
+            const arena = document.getElementById('game-arena');
+            if (!arena || !gameActive) return;
+
+            // 75% шанс вкусняшки, 25% шанс брокколи
+            const isGood = Math.random() < 0.75;
+            const goodPool = candyTypes.filter(c => c.good);
+            const itemData = isGood 
+                ? goodPool[Math.floor(Math.random() * goodPool.length)] 
+                : candyTypes.find(c => !c.good);
+
+            const el = document.createElement('div');
+            el.className = 'falling-item p-1.5';
+            el.innerHTML = itemData.svg;
+
+            const arenaWidth = arena.clientWidth;
+            const arenaHeight = arena.clientHeight;
+            const itemSize = 56;
+            const startX = Math.max(8, Math.random() * (arenaWidth - itemSize - 8));
+            let posY = -55;
+            const speed = (Math.random() * 1.4 + 2.1) * (arenaHeight / 300);
+
+            el.style.left = `${startX}px`;
+            el.style.top = `${posY}px`;
+
+            let collected = false;
+
+            const catchItem = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (collected || !gameActive) return;
+                collected = true;
+
+                // Показываем всплывающий текст в точке клика
+                showFloatingText(arena, startX + 10, Math.max(20, posY), itemData.label, itemData.good);
+
+                if (itemData.good) {
+                    moodScore = Math.min(100, moodScore + 10);
+                } else {
+                    moodScore = Math.max(0, moodScore - 10);
+                    arena.classList.remove('animate-shake');
+                    void arena.offsetWidth;
+                    arena.classList.add('animate-shake');
+                }
+
+                updateMoodUI();
+                el.remove();
+
+                if (moodScore >= 100) {
+                    stopCandyGame();
+                    arena.querySelectorAll('.falling-item').forEach(item => item.remove());
+                    document.getElementById('game-win-overlay').classList.remove('hidden');
+                    launchConfetti(45);
+                }
+            };
+
+            el.addEventListener('pointerdown', catchItem);
+            arena.appendChild(el);
+
+            // Анимация падения через requestAnimationFrame
+            function fallStep() {
+                if (collected || !gameActive) return;
+                posY += speed;
+                el.style.top = `${posY}px`;
+
+                if (posY > arenaHeight + 20) {
+                    el.remove();
+                } else {
+                    requestAnimationFrame(fallStep);
+                }
+            }
+            requestAnimationFrame(fallStep);
+        }
+
+        function showFloatingText(container, x, y, text, isGood) {
+            const badge = document.createElement('div');
+            badge.className = `floating-feedback absolute pointer-events-none font-black text-xs sm:text-sm px-2.5 py-1 rounded-full shadow-sm animate-score z-10 ${
+                isGood ? 'bg-kitty-accent text-white' : 'bg-red-500 text-white'
+            }`;
+            badge.style.left = `${Math.min(x, container.clientWidth - 135)}px`;
+            badge.style.top = `${y}px`;
+            badge.textContent = text;
+            container.appendChild(badge);
+            setTimeout(() => badge.remove(), 850);
+        }
+
+        /* ==========================================================================
+           5. ЭТАП 3: ШУТОЧНЫЙ КВИЗ ПРО SHEIN И ЛЮБИМУЮ ЖЕНУ
+           ========================================================================== */
+        const quizData = [
+            {
+                question: "Сколько вещей в корзине Shein нужно для полного женского счастья?",
+                options: [
+                    "Ещё хотя бы 15 штучек 👗",
+                    "Бесконечность — не предел ✨",
+                    "Всё, на что упал взгляд 💖"
+                ],
+                reply: "Абсолютно в точку! Твой вкус безупречен, а муж всегда готов поддержать любой шопинг-марафон 😘"
+            },
+            {
+                question: "Что делает Кристину самой лучшей женой в мире?",
+                options: [
+                    "Её улыбка и неповторимый стиль 🎀",
+                    "Характер, красота и обаяние 🌟",
+                    "Вообще всё, она идеал 10/10 👑"
+                ],
+                reply: "Правильный ответ на 1000%! Егор каждый день восхищается тем, какая ты невероятная ❤️"
+            },
+            {
+                question: "Какой идеальный план на сегодняшний вечер?",
+                options: [
+                    "Обнимашки + вкусняшки 🍫",
+                    "Листать Shein под хруст Pocky 🍓",
+                    "Всё сразу и побольше! 🎉"
+                ],
+                reply: "Утверждено единогласно! Переходим к самому главному сюрпризу..."
+            }
+        ];
+
+        function initQuiz() {
+            currentQuizIndex = 0;
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            quizLocked = false;
+            const item = quizData[currentQuizIndex];
+            document.getElementById('quiz-counter').textContent = `Вопрос ${currentQuizIndex + 1} / ${quizData.length}`;
+            document.getElementById('quiz-question').textContent = item.question;
+            
+            const feedbackEl = document.getElementById('quiz-feedback');
+            feedbackEl.classList.add('hidden');
+
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+
+            item.options.forEach((optText) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full p-3.5 sm:p-4 rounded-2xl border-2 border-kitty-soft bg-white hover:border-kitty-pink hover:bg-kitty-soft/40 text-kitty-dark font-bold text-sm sm:text-base transition-all cursor-pointer flex items-center justify-between gap-3 shadow-xs';
+                btn.innerHTML = `
+                    <span>${optText}</span>
+                    <span class="w-5 h-5 rounded-full border-2 border-kitty-pink/60 flex-shrink-0"></span>
+                `;
+                btn.onclick = () => selectQuizOption(btn, item.reply);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectQuizOption(selectedBtn, replyText) {
+            if (quizLocked) return;
+            quizLocked = true;
+
+            // Подсвечиваем выбранный вариант
+            selectedBtn.classList.remove('bg-white', 'border-kitty-soft', 'text-kitty-dark');
+            selectedBtn.classList.add('bg-gradient-to-r', 'from-kitty-pink', 'to-kitty-accent', 'border-kitty-accent', 'text-white', 'shadow-md');
+            const circle = selectedBtn.querySelector('span:last-child');
+            circle.classList.remove('border-kitty-pink/60');
+            circle.classList.add('border-white', 'bg-white');
+            circle.innerHTML = `<svg viewBox="0 0 16 16" class="w-4 h-4 text-kitty-accent"><path fill="currentColor" d="M6.5 11.5L3 8l1-1 2.5 2.5L12 4l1 1-6.5 6.5z"/></svg>`;
+
+            // Показываем комплимент от Егора
+            const feedbackEl = document.getElementById('quiz-feedback');
+            feedbackEl.textContent = replyText;
+            feedbackEl.classList.remove('hidden');
+
+            // Автоматический переход к следующему вопросу или в финал
+            setTimeout(() => {
+                if (currentQuizIndex < quizData.length - 1) {
+                    currentQuizIndex++;
+                    renderQuizQuestion();
+                } else {
+                    goToStage(4);
+                }
+            }, 1650);
+        }
+
+        /* ==========================================================================
+           6. ЭТАП 4: АКТИВАЦИЯ КУПОНА И САЛЮТ ИЗ КОНФЕТТИ
+           ========================================================================== */
+        function activateCoupon() {
+            const stamp = document.getElementById('coupon-stamp');
+            const btn = document.getElementById('btn-activate-coupon');
+            
+            stamp.classList.remove('hidden');
+            btn.textContent = 'Подарок активирован! Беги к мужу за вкусняшками 💕';
+            btn.classList.remove('from-amber-400', 'to-kitty-accent');
+            btn.classList.add('bg-kitty-pink', 'cursor-default');
+            btn.disabled = true;
+
+            launchConfetti(140);
+        }
+
+        function restartQuest() {
+            // Сбрасываем состояние купона
+            document.getElementById('coupon-stamp').classList.add('hidden');
+            const btn = document.getElementById('btn-activate-coupon');
+            btn.disabled = false;
+            btn.className = 'btn-kawaii w-full py-3.5 bg-gradient-to-r from-amber-400 to-kitty-accent text-white font-black text-sm sm:text-base rounded-2xl shadow-md cursor-pointer flex items-center justify-center gap-2';
+            btn.innerHTML = '<span>Активировать подарок</span><span>🎁</span>';
+
+            goToStage(1);
+        }
+
+        /* ==========================================================================
+           7. СИСТЕМА РОЗОВОГО КОНФЕТТИ И СЕРДЕЧЕК (CANVAS)
+           ========================================================================== */
+        const confettiCanvas = document.getElementById('confetti-canvas');
+        const ctx = confettiCanvas.getContext('2d');
+        let particles = [];
+        let confettiAnimating = false;
+
+        function resizeConfettiCanvas() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeConfettiCanvas);
+        resizeConfettiCanvas();
+
+        function launchConfetti(count = 80) {
+            const colors = ['#FF4D8D', '#FF85B3', '#FFB800', '#FFD1E3', '#FF1E6E', '#FFFFFF'];
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * confettiCanvas.width,
+                    y: -20 - Math.random() * 120,
+                    size: Math.random() * 8 + 5,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speedY: Math.random() * 3.5 + 2.2,
+                    speedX: (Math.random() - 0.5) * 3,
+                    rotation: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 8,
+                    isHeart: Math.random() > 0.55
+                });
+            }
+            if (!confettiAnimating) {
+                confettiAnimating = true;
+                animateConfetti();
+            }
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.y += p.speedY;
+                p.x += p.speedX + Math.sin(p.y * 0.03) * 0.6;
+                p.rotation += p.rotSpeed;
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+
+                if (p.isHeart) {
+                    const s = p.size * 0.6;
+                    ctx.beginPath();
+                    ctx.moveTo(0, s);
+                    ctx.bezierCurveTo(-s * 1.5, -s * 0.5, -s * 0.5, -s * 1.8, 0, -s * 0.6);
+                    ctx.bezierCurveTo(s * 0.5, -s * 1.8, s * 1.5, -s * 0.5, 0, s);
+                    ctx.fill();
+                } else {
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                }
+                ctx.restore();
+
+                if (p.y > confettiCanvas.height + 30) {
+                    particles.splice(i, 1);
+                }
+            }
+
+            if (particles.length > 0) {
+                requestAnimationFrame(animateConfetti);
+            } else {
+                confettiAnimating = false;
+            }
+        }
+
+        // Запуск фоновых украшений при загрузке
+        window.onload = function() {
+            initBackgroundDecorations();
+        };
+    </script>
+</body>
+</html>
